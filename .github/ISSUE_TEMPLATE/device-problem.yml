@@ -1,0 +1,25 @@
+name: Device or browser problem
+description: A game on quarterhood.com is hard or impossible to play on your device
+labels: [device]
+body:
+  - type: input
+    id: board
+    attributes:
+      label: Board
+      placeholder: Cobble Kart, Old Square
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, system and browser
+      placeholder: Pixel 8, Android 16, Chrome 143
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Please leave out wallet addresses and anything else that identifies you.
+    validations:
+      required: true

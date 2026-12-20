@@ -1,6 +1,6 @@
 {
   "name": "quarterhood-engine",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The deterministic game code behind Quarterhood, and a verifier for any scored run.",
   "type": "module",
   "license": "MIT",
@@ -9,6 +9,10 @@
   },
   "bin": {
     "quarterhood-verify": "bin/verify.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quarterhood/engine.git"
   },
   "scripts": {
     "verify": "node bin/verify.ts",

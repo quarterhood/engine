@@ -1,0 +1,30 @@
+name: Replay mismatch
+description: A run replays to another score, frame count or hash on your machine
+labels: [replay]
+body:
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of the verifier
+      description: The full text printed by `node bin/verify.ts`, including the last line.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: run
+    attributes:
+      label: Run id, or the attached file
+      description: Public runs only. A file works too if the run isn't on the site.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Node version, system and processor
+      placeholder: Node 24.1, Ubuntu 24.04, x64
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit of this repository

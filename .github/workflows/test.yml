@@ -18,6 +18,12 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: node --test 'test/*.test.ts'
       - run: node bin/verify.ts --file fixtures/coin-stack.json --game coin-stack
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-batch-node-${{ matrix.node }}
+          path: results/replay-batch.json
+          if-no-files-found: error
   contracts:
     runs-on: ubuntu-latest
     defaults:

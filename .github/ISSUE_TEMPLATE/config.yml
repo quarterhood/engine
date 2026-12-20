@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report
+    url: https://github.com/quarterhood/engine/blob/main/SECURITY.md
+    about: A way to fake a score or change a result. Please write to us instead of opening an issue.

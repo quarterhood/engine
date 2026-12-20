@@ -10,26 +10,41 @@ of the final state. This repository is that code, so you can do the same replay 
 
 ## Verify a run
 
-Every scored run's seed and inputs are public. Take a run id from a board's "Watch" link or a replay page:
+Start with the recorded run in this repository. It needs no network and no install, only Node 23.6 or later:
 
 ```
-git clone <this repository> && cd quarterhood-engine
-node bin/verify.ts 704d726d9eee9bf0e00729265344f54c
+git clone https://github.com/quarterhood/engine.git && cd engine
+node bin/verify.ts --file fixtures/coin-stack.json
 ```
 
 ```
-run     704d726d… · coin-stack · ranked · week of 2026-11-23
+rules   engine 1 · rules 1 (not recorded with the run, first version assumed)
 seed    9e6f529f · 7 inputs
 replay  score 110 · frames 728 · hash 94b79f1e
-server  score 110 · frames 728 · hash 94b79f1e
+file    score 110 · frames 728 · hash 94b79f1e
 MATCH
 ```
 
-Node 23.6 or later runs the TypeScript directly; there are no dependencies. Exit code 0 means match.
+`file` is the result stored next to the inputs in the fixture. Change one input and the last line says `MISMATCH`.
+
+For a run on the site, take its id from a replay page or a board's "Watch" link:
+
+```
+node bin/verify.ts <run id or replay link>
+```
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | `MATCH`: score, frames and hash are the same |
+| 1 | `MISMATCH`: the replay gave another result, or refused the inputs |
+| 2 | Bad arguments, or a file that can't be read as a run |
+| 3 | Not available: unknown id, run not public, inputs never kept, or no network |
+| 4 | Replayed, but the file has no expected result to compare with |
+| 5 | The run used rules this copy doesn't have |
 
 The same data over HTTP:
 
-- `GET https://quarterhood.com/api/run/<id>`: game, mode, week, seed, score, frames, hash, player
+- `GET https://quarterhood.com/api/run/<id>`: game, mode, week, seed, score, frames, hash, versions, player
 - `GET https://quarterhood.com/api/run/<id>/inputs`: `{ "seed": n, "events": [[frame, action], …] }`
 
 Or in a browser: `https://quarterhood.com/verify?r=<id>`.
@@ -39,6 +54,8 @@ Or in a browser: `https://quarterhood.com/verify?r=<id>`.
 - `src/engine.ts`: the deterministic core. `Rng` (xorshift32), the `Game` interface, `replay()` and the state hash.
 - `src/games/*.ts`: one simulation per game (Coin Stack, Hood Dash, Bullseye Wind, Vine Swing, Reef Dive,
   Dune Skimmer, Harbor Brawl, Drone Range, Frost Curling, Cobble Kart). `index.ts` maps a game id to its code.
+- `src/versions.ts`: the engine, rules and track versions, and which code replays each of them.
+- `src/testing/bots.ts`: noisy test players and the replay batch.
 - `bin/verify.ts`: the verifier.
 
 Every simulation uses integers only: no `Math.sin`, no floating-point state. That is what lets V8, JavaScriptCore
@@ -72,9 +89,18 @@ changed. The contract holds no funds and has no upgrade path.
 node --test "test/*.test.ts"
 ```
 
-Golden replays (`fixtures/golden.json`) pin the score, frame count and state hash of fixed inputs for every game,
-and `fixtures/coin-stack.json` is a run played on the site. A rule change that alters any result fails the tests,
-so it can only land on purpose, with new fixtures in the same commit.
+- `fixtures/golden.json` pins the score, frame count and state hash of fixed inputs for every game.
+- `fixtures/coin-stack.json` is a run played on the site. `fixtures/kart-tracks.json` holds a full three-lap drive
+  on each Cobble Kart circuit.
+- `test/batch.test.ts` has bots play 100 runs on each of the 12 boards, replays every run, and checks that damaged
+  copies are refused. The totals go to `results/replay-batch.json`, which CI keeps as an artifact. These are
+  engineering tests with bots, not player activity.
+- `test/cli.test.ts` runs the verifier against matching, changed, incomplete and malformed files.
+
+A rule change that alters any result fails the tests. It can only land on purpose, with a new version number, so
+runs from the old version keep the code they were played with. [docs/flags.md](docs/flags.md) explains what the
+scripted-run flags mean. See [CONTRIBUTING.md](CONTRIBUTING.md) before changing a game, and
+[SECURITY.md](SECURITY.md) to report a way to fake a score.
 
 ## License
 
